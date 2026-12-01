@@ -1,0 +1,121 @@
+fun main(): unit {
+    let input = @readFileToString("examples/day1.txt");
+    let items: [string] = split_to_lines(input);
+
+    let top_3_multiplied = get_answer(items, Sort::Desc);
+    @assert(top_3_multiplied == 52416072, "Top 3 are wrong");
+
+    let bottom_3_multiplied = get_answer(items, Sort::Asc);
+    @assert(bottom_3_multiplied == 21901376, "Bottom 3 are wrong");
+
+    @eprintln("Great Job!");
+}
+// Split a string in to a list of items
+fun split_to_lines(input: string): [string] =
+    @strSplit(@strTrim(input), "\n");
+
+// Multiply the items of the 3 most (Desc) or least (Asc) common items
+fun get_answer(items: [string], order: Sort): i64 {
+    let frequency_counts = FrequencyCount.count(items);
+
+    @assert(frequency_counts.len() >= 3,
+        "Expected at least 3 frequency counts. Check the input file.");
+
+    order.bubble_sort(frequency_counts);
+
+    // The top (or bottom) 3 numbers found in the input file
+    let top_or_bottom_3_numbers = frequency_counts
+        .slice(0, 3)
+        .map(fun (count) { count.item });
+
+    product_of(top_or_bottom_3_numbers)
+}
+
+struct FrequencyCount {
+    pub let item: i64;
+    pub var count: i64;
+}
+
+impl FrequencyCount {
+    pub fun new(item: i64): Self = Self { item: item, count: 1 };
+
+    // How many times each line appears, in order of first appearance
+    pub fun count(items: [string]): [FrequencyCount] {
+        let frequenty_counts: [FrequencyCount] = [];
+
+        for (var i = 0; i < items.len(); i = i + 1) {
+            let item = @parseInt(items[i]);
+            let idx = FrequencyCount.index_of(frequenty_counts, item);
+
+            if (idx < 0) {
+                frequenty_counts.push(FrequencyCount.new(item));
+            } else {
+                let frequency = frequenty_counts[idx];
+
+                frequency.count = frequency.count + 1;
+            }
+        }
+
+        frequenty_counts
+    }
+
+    // Position of the item with this item, or -1
+    fun index_of(frequenty_counts: [FrequencyCount], item: i64): i64 {
+        for (var i = 0; i < frequenty_counts.len(); i = i + 1) {
+            if (frequenty_counts[i].item == item) {
+                return i;
+            }
+        }
+
+        -1
+    }    
+}
+
+// Get the product of a list of numbers
+fun product_of(values: [i64]): i64 {
+    var product = 1;
+
+    for (var i = 0; i < values.len(); i = i + 1) {
+        product = product * values[i];
+    }
+
+    product
+}
+
+impl Eq for FrequencyCount {
+    fun equals(self, other: Self): bool =
+        self.item == other.item && self.count == other.count;
+}
+
+impl Ord for FrequencyCount {
+    fun cmp(self, other: Self): i64 =
+        self.count - other.count;
+}
+
+enum Sort { Asc, Desc }
+
+impl Sort {
+    pub fun bubble_sort[T: Ord](self, items: [T]): unit {
+        for (var end = items.len() - 1; end > 0; end = end - 1) {
+            var swapped = false;
+
+            for (var j = 0; j < end; j = j + 1) {
+                if (self.out_of_order(items[j], items[j + 1])) {
+                    let tmp = items[j];
+
+                    items[j] = items[j + 1];
+                    items[j + 1] = tmp;
+                    swapped = true;
+                }
+            }
+
+            if (!swapped) {
+                break;
+            }
+        }
+    }
+
+    // True if `a` should come after `b`
+    fun out_of_order[T: Ord](self, a: T, b: T): bool =
+        if (self == Self::Asc) a > b else a < b;
+}
