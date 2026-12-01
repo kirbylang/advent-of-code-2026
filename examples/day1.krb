@@ -10,6 +10,7 @@ fun main(): unit {
 
     @eprintln("Great Job!");
 }
+
 // Split a string in to a list of items
 fun split_to_lines(input: string): [string] =
     @strSplit(@strTrim(input), "\n");
