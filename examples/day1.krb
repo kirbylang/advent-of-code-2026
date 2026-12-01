@@ -1,12 +1,13 @@
 fun main(): unit {
     let input = @readFileToString("examples/day1.txt");
-    let items: [string] = split_to_lines(input);
+    // Each line is a (possibly previously seen) number
+    let lines: [string] = split_to_lines(input);
 
-    let top_3_multiplied = get_answer(items, Sort::Desc);
-    @assert(top_3_multiplied == 52416072, "Top 3 are wrong");
+    @assert(get_answer(lines, Sort::Desc) == 52416072,
+        "Top 3 are wrong");
 
-    let bottom_3_multiplied = get_answer(items, Sort::Asc);
-    @assert(bottom_3_multiplied == 21901376, "Bottom 3 are wrong");
+    @assert(get_answer(lines, Sort::Asc) == 21901376,
+        "Bottom 3 are wrong");
 
     @eprintln("Great Job!");
 }
